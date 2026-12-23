@@ -1,0 +1,22 @@
+name: Validate translations
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - '*/prod'
+      - '*/stag'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/validate.mjs
