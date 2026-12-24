@@ -8,6 +8,6 @@
 
 ## Checklist
 
-- [ ] Keys are unchanged.
+- [ ] File names and keys match the English reference.
 - [ ] All placeholders are preserved.
 - [ ] I ran `node scripts/validate.mjs`.
