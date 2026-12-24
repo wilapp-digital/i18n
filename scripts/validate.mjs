@@ -1,7 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 const referenceLocale = 'en-US';
+const placeholderPattern = /\{\{[^{}]*\}\}/gu;
+const restrictedTextPattern = /^(?:(?=\p{Script=Latin})\p{L}|[0-9 ,.;:!?¡¿'"’‘“”«»()…–—%&-])*$/u;
+const periodPattern = /\.(?:\p{L}{2}|[0-9])/u;
 const languageNames = new Intl.DisplayNames('en', { type: 'language', fallback: 'none' });
 
 // Officially assigned ISO 3166-1 alpha-2 region codes.
@@ -68,7 +71,17 @@ function validateLocaleName(directory, name) {
   }
 }
 
+function validateUnicode(file, key, text) {
+  if (/[\u202A-\u202E\u2066-\u2069]/u.test(text)) {
+    report(file, key, 'Remove bidirectional control characters');
+  }
+  if (/\p{Surrogate}/u.test(text)) {
+    report(file, key, 'Remove unpaired UTF-16 surrogates');
+  }
+}
+
 function validateText(file, key, value) {
+  validateUnicode(file, key, value);
   if (value.trim() === '') report(file, key, 'Empty text');
   if (value !== value.trim()) report(file, key, 'Leading or trailing whitespace');
   if (/[<>]/u.test(value)) report(file, key, 'Angle brackets are forbidden');
@@ -76,11 +89,21 @@ function validateText(file, key, value) {
   if (/[\p{Cc}\u2028\u2029]/u.test(value)) {
     report(file, key, 'Control characters or line breaks are forbidden');
   }
+  if (basename(file) === 'emails.json' || basename(file) === 'messages.json') {
+    if (!restrictedTextPattern.test(value.replace(placeholderPattern, ''))) {
+      report(file, key, 'Use only Latin letters, digits 0-9, spaces and allowed punctuation outside placeholders');
+    }
+    if (periodPattern.test(value.replace(placeholderPattern, '0')) ||
+        periodPattern.test(value.replace(placeholderPattern, 'xx'))) {
+      report(file, key, 'Put a space after a period before two letters or a digit, including placeholders');
+    }
+  }
 }
 
 function validateValues(file, object, prefix = '') {
   for (const [key, value] of Object.entries(object)) {
     const path = prefix ? `${prefix}.${key}` : key;
+    validateUnicode(file, path, key);
     if (isObject(value)) {
       validateValues(file, value, path);
     } else if (typeof value !== 'string') {
@@ -92,11 +115,29 @@ function validateValues(file, object, prefix = '') {
 }
 
 function readTranslation(file) {
+  let bytes;
+  try {
+    bytes = readFileSync(file);
+  } catch {
+    report(file, '', 'Cannot read file');
+    return;
+  }
+  let text;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    report(file, '', 'Invalid UTF-8; save the file as UTF-8');
+    return;
+  }
   let data;
   try {
-    data = JSON.parse(readFileSync(file, 'utf8'));
-  } catch {
-    report(file, '', 'Cannot read or parse JSON');
+    data = JSON.parse(text);
+  } catch (error) {
+    let message = error.message;
+    if (message.endsWith(' is not valid JSON')) {
+      message = message.startsWith('Unexpected token ') ? 'Unexpected token in JSON' : 'Invalid JSON';
+    }
+    report(file, '', `Cannot parse JSON: ${message}`);
     return;
   }
   if (!isObject(data)) {
@@ -122,7 +163,7 @@ function readLocale(directory) {
 
 // Sort complete placeholders so their order is flexible but their counts are fixed.
 function placeholders(value) {
-  return JSON.stringify((value.match(/\{\{[^{}]*\}\}/gu) ?? []).sort());
+  return JSON.stringify((value.match(placeholderPattern) ?? []).sort());
 }
 
 function compareValue(file, key, reference, value) {
