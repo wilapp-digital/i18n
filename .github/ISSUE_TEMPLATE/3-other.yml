@@ -1,0 +1,11 @@
+name: Question or other suggestion
+description: Anything about the guide, the automatic check, or this repository.
+labels: ["needs triage"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Tell us more
+      description: What do you need, or what would you improve? Do not include personal data, passwords, or codes.
+    validations:
+      required: true
