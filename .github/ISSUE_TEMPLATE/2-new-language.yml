@@ -1,0 +1,42 @@
+name: Suggest a new language
+description: Ask for a language that is not available yet, or offer to translate it.
+title: "New language: "
+labels: ["new language", "needs decision"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      options:
+        - Auth (sign-in, sign-up, account recovery, and account protection)
+        - I am not sure
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language and region
+      placeholder: Catalan from Spain
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Language code
+      description: Language first, then region. Leave it empty if you do not know it.
+      placeholder: ca-ES
+  - type: dropdown
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - I can translate it
+        - I can review it
+        - I am only suggesting it
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: More details
+      description: Anything the maintainers should know. Do not include personal data.

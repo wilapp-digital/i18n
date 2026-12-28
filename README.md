@@ -41,13 +41,11 @@ Files use JSON. Keys are fixed, values are translatable, and placeholders in dou
 
 ## Contributing
 
-The validator requires Node.js 20 or later. Run the following command to check your changes.
+You can report a text error, suggest a language, or change a text yourself. You do not need to know how to program. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-```sh
-node scripts/validate.mjs
-```
+To check the files on your computer, open the project branch and run `node scripts/validate.mjs` with Node.js 20 or later.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to learn how to propose changes.
+Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

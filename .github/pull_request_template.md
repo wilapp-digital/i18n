@@ -1,13 +1,17 @@
+<!-- Title: say what you did in plain words, for example "Add the Catalan translation" or "Fix a typo in the Spanish texts". -->
+
 ## What changed?
 
-<!-- Briefly describe your changes. -->
+<!-- One or two sentences are enough. If there is an issue, link it: "See #12". -->
 
-## Affected languages
+## Project and languages
 
-<!-- List the language codes. -->
+<!-- For example: Auth, Spanish from Spain (es-ES). -->
 
 ## Checklist
 
-- [ ] File names and keys match the English reference.
-- [ ] All placeholders are preserved.
-- [ ] I ran `node scripts/validate.mjs`.
+<!-- Leave out what does not apply. -->
+
+- [ ] For translations, I chose the project branch, for example `auth/stag`.
+- [ ] The file names, keys, and parts in double braces, such as `{{name}}`, match the English files.
+- [ ] I read the texts again after writing them.

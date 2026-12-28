@@ -1,0 +1,43 @@
+name: Report a text error
+description: A typo, a wrong translation, or a text that is hard to understand.
+title: "Text error: "
+labels: ["text error", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for helping us improve the texts. Please report one text at a time.
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      options:
+        - Auth (sign-in, sign-up, account recovery, and account protection)
+        - I am not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - English from the United States (en-US)
+        - Spanish from Spain (es-ES)
+    validations:
+      required: true
+  - type: textarea
+    id: current-text
+    attributes:
+      label: Current text
+      description: Copy it exactly as you see it. Leave out personal data, passwords, and codes.
+    validations:
+      required: true
+  - type: textarea
+    id: suggested-text
+    attributes:
+      label: Suggested text
+      description: How would you write it? Leave it empty if you are not sure.
+  - type: textarea
+    id: details
+    attributes:
+      label: More details
+      description: Where you saw the text and what is wrong with it. Do not include personal data, passwords, or codes.
